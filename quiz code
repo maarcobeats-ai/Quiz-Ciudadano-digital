@@ -1,0 +1,430 @@
+import { useState } from "react";
+
+const AVATARS = [
+  { id:1, emoji:"🧒", color:"#e76f51", name:"Alex" },
+  { id:2, emoji:"👧", color:"#2a9d8f", name:"Luna" },
+  { id:3, emoji:"🧑", color:"#457b9d", name:"Mateo" },
+  { id:4, emoji:"👦", color:"#6a4c93", name:"Sofía" },
+];
+
+// ── WORLDS ─────────────────────────────────────────────────────────────────
+const WORLDS = [
+  // ─── MUNDO 1 ───────────────────────────────────────────────────────────
+  {
+    id:1, name:"Identidad Digital", emoji:"🪪", color:"#2d9e6b", bgColor:"#d8f3dc",
+    ages:"3–6 años", description:"¿Quién soy yo en internet? Mis datos y mi privacidad",
+    story:[
+      { text:"¡Hola! Soy Pixel, tu guía digital. 🤖 ¿Sabías que en internet tú también tienes una identidad, igual que en la vida real?", speaker:"pixel", bg:"#e8f5e9" },
+      { text:"Tu IDENTIDAD DIGITAL incluye tu nombre, fotos, lo que escribes, lo que te gusta... ¡todo lo que otras personas pueden saber de ti en internet!", speaker:"pixel", bg:"#f1f8e9" },
+      { text:"¡Je, je! Soy Sombra 👤. Me encanta cuando los niños comparten su nombre completo, escuela y dirección online. ¡Así puedo encontrarlos!", speaker:"sombra", bg:"#fce4ec" },
+      { text:"¡Cuidado! Tus datos personales son como un tesoro privado. ¡NUNCA los compartas con desconocidos en internet! Avisa siempre a un adulto. 🛡️", speaker:"pixel", bg:"#e8f5e9" },
+    ],
+    missions:[
+      { title:"Misión 1: El Formulario Trampa", scene:"Un sitio de juegos te pide llenar un formulario con tu nombre completo, tu escuela, tu dirección y tu número de teléfono para 'ganar un premio'. ¿Qué haces?", opts:["¡Lo lleno todo, quiero el premio!","Cierro la página y le aviso a un adulto","Solo pongo mi nombre"], ok:1, tip:"¡Excelente decisión! Los sitios legítimos no necesitan tantos datos personales para dejarte jugar. Si algo te pide demasiada información, ¡es una señal de alerta! 🚨" },
+      { title:"Misión 2: La Foto Comprometida", scene:"Tu amigo te manda una foto donde apareces haciendo algo gracioso y quiere publicarla en su red social. No te preguntó. ¿Qué es lo correcto?", opts:["Que la publique, es chistosa","Pedirle que la borre y recordarle que debe pedir permiso primero","Ignorarlo"], ok:1, tip:"¡Correcto! Tu imagen es parte de tu identidad. Nadie puede publicar fotos tuyas sin tu permiso (y el de tus papás). Esto se llama derecho a la propia imagen. 📸" },
+    ],
+    quiz:[
+      { q:"¿Qué es la identidad digital?", opts:["Un videojuego nuevo","Todo lo que otras personas pueden saber de ti en internet","Una contraseña especial"], ok:1, tip:"¡Exacto! Tu identidad digital es la 'versión tuya' que existe en internet: fotos, comentarios, datos, gustos... todo. 🌐" },
+      { q:"¿Cuáles son datos personales que debes proteger?", opts:["Tu color y animal favorito","Tu nombre completo, CURP, dirección y teléfono","El nombre de tu mascota"], ok:1, tip:"¡Correcto! Tu CURP, dirección y teléfono son datos sensibles que pueden usarse para localizarte o robarte tu identidad. 🔒" },
+      { q:"Un desconocido en línea te pide tu nombre y el nombre de tu escuela. ¿Qué haces?", opts:["Le digo todo, parece buena persona","No le doy ningún dato y aviso a un adulto de confianza","Solo le digo mi nombre"], ok:1, tip:"¡Muy bien! Los desconocidos en internet pueden fingir ser quien no son. Nunca compartas datos con alguien que no conoces en la vida real. 🙋" },
+      { q:"¿Tu identidad digital puede afectar tu vida real en el futuro?", opts:["No, internet y la vida real son separados","Sí, lo que publicas hoy puede verlo un maestro, empleador o familia","Solo si publico algo muy malo"], ok:1, tip:"¡Así es! Tu identidad digital te sigue en el tiempo. Los empleadores y maestros suelen buscar a las personas en internet. 🔭" },
+      { q:"¿Qué significa 'derecho a la propia imagen'?", opts:["Que puedes publicar fotos de quien quieras","Que nadie puede publicar fotos tuyas sin tu permiso","Que debes tener una buena foto de perfil"], ok:1, tip:"¡Excelente! Nadie puede usar tu imagen sin tu consentimiento. Esto es un derecho protegido. 📸" },
+      { q:"Tu identidad digital incluye...", opts:["Solo tus fotos de perfil","Fotos, comentarios, likes, datos de registro y todo lo que haces en internet","Solo lo que tú publicas tú mismo"], ok:1, tip:"¡Correcto! Incluso tus likes y comentarios en publicaciones ajenas forman parte de tu identidad digital. 👣" },
+      { q:"¿Por qué es importante cuidar tu identidad digital desde pequeño?", opts:["No es importante, internet olvida todo","Porque la información en internet puede durar años y afectar tu reputación","Solo importa cuando seas adulto"], ok:1, tip:"¡Perfecto! La identidad digital se construye desde el primer momento en que apareces en internet. ¡Cuídala desde hoy! 🌱" },
+    ],
+    badge:{ emoji:"🪪", name:"Guardián de la Identidad" }
+  },
+
+  // ─── MUNDO 2 ───────────────────────────────────────────────────────────
+  {
+    id:2, name:"Privacidad y Seguridad", emoji:"🔐", color:"#3a56d4", bgColor:"#e8f0fe",
+    ages:"7–9 años", description:"Contraseñas, huella digital y configuración de privacidad",
+    story:[
+      { text:"¡Bienvenido a la Ciudad Digital! Aquí todo está conectado. Pero con tanta conexión... ¡también hay riesgos!", speaker:"pixel", bg:"#e3f2fd" },
+      { text:"¡Je, je! Soy Sombra. Entré a la cuenta de alguien porque usaba '1234' como contraseña. ¡Ahora tengo acceso a TODOS sus datos! 👤", speaker:"sombra", bg:"#fce4ec" },
+      { text:"Una buena contraseña mezcla MAYÚSCULAS, minúsculas, números y símbolos. Ejemplo: 'Gat0#Azul22'. ¡Y nunca la repitas en dos sitios distintos! 🔑", speaker:"pixel", bg:"#e3f2fd" },
+      { text:"Recuerda: todo lo que haces en internet deja una 'huella digital'. Como huellas en el barro, ¡permanecen para siempre! Antes de publicar, piensa dos veces. ❄️", speaker:"pixel", bg:"#e8f5e9" },
+    ],
+    missions:[
+      { title:"Misión: La Contraseña Débil", scene:"Tu amigo usa como contraseña el nombre de su perro: 'firulais'. Te dice que es fácil de recordar. ¿Qué le aconsejas?", opts:["Está bien, es fácil de recordar","Le digo que cambie a una contraseña más fuerte con letras, números y símbolos","Le digo que use su fecha de nacimiento"], ok:1, tip:"¡Buen consejo! Las contraseñas basadas en nombres o fechas son muy fáciles de adivinar. Una contraseña fuerte debe tener al menos 8 caracteres y mezclar todo tipo de caracteres. 🔐" },
+      { title:"Misión: La Foto Antes de Publicar", scene:"Quieres publicar una foto de tu viaje familiar. Aparece la dirección de tu casa en el fondo. ¿Qué haces antes de publicar?", opts:["La publico tal cual, es una foto bonita","Recorto o edito la foto para que no se vea la dirección","Publico solo el texto"], ok:1, tip:"¡Excelente! Antes de publicar cualquier foto, revisa que no revele datos sensibles como tu dirección, nombre de tu escuela o lugares que frecuentas. 🔍" },
+    ],
+    quiz:[
+      { q:"¿Cuál es la contraseña más segura?", opts:["firulais123","1234","P3rr!t0#Az4ul"], ok:2, tip:"¡Correcto! Una contraseña segura mezcla mayúsculas, minúsculas, números y símbolos. ¡Cuanto más rara, mejor! 🔐" },
+      { q:"¿Qué es la huella digital?", opts:["La huella de tu dedo en la pantalla","Todo lo que publicas, compartes y haces en internet","Una app de seguridad"], ok:1, tip:"¡Exacto! Tu huella digital es el rastro permanente que dejas en internet con cada acción que realizas. 👣" },
+      { q:"Antes de publicar algo en internet debes preguntarte: ¿Es verdadero? ¿Es amable? ¿Es necesario? ¿Protege mi privacidad?", opts:["Eso es demasiado complicado","¡Sí! Son mis 4 preguntas escudo antes de publicar","Solo si es una foto con personas"], ok:1, tip:"¡Muy bien! Esas 4 preguntas (V-A-N-P) son tu escudo antes de publicar cualquier contenido. ¡Úsalas siempre! 🛡️" },
+      { q:"¿Con quién debes compartir tus contraseñas?", opts:["Con tus mejores amigos","Con absolutamente nadie (tus padres pueden saberla solo en emergencia)","Con tu maestro de computación"], ok:1, tip:"¡Correcto! Las contraseñas son secretos exclusivos. Ni tus mejores amigos deben saberlas para evitar accidentes o mal uso. 🔒" },
+      { q:"¿Cuánto tiempo permanece disponible la información que publicas en internet?", opts:["24 horas","Solo mientras tu cuenta exista","Puede durar años o para siempre, aunque la 'borres'"], ok:2, tip:"¡Exacto! Aunque elimines una publicación, puede haber sido guardada o compartida antes. Lo que publicas puede seguirte por muchos años. 📅" },
+      { q:"¿Qué debes hacer si una app te pide más permisos de los necesarios (acceso a cámara, contactos, ubicación)?", opts:["Aceptar todo para que funcione bien","Rechazar los permisos innecesarios y consultar con un adulto","Desinstalar inmediatamente"], ok:1, tip:"¡Bien pensado! Muchas apps piden más permisos de los que necesitan. Solo acepta los permisos necesarios para su función. 📱" },
+      { q:"¿Qué es el 'phishing'?", opts:["Un tipo de pesca deportiva","Un engaño para robarte datos personales haciéndose pasar por alguien de confianza","Un virus informático"], ok:1, tip:"¡Correcto! El phishing es cuando alguien se hace pasar por una empresa o persona confiable para robarte datos. ¡Nunca des tus datos por correo o mensajes sospechosos! 🎣" },
+    ],
+    badge:{ emoji:"🔐", name:"Héroe de la Privacidad" }
+  },
+
+  // ─── MUNDO 3 ───────────────────────────────────────────────────────────
+  {
+    id:3, name:"Mundo Netiqueta", emoji:"💬", color:"#e07a00", bgColor:"#fff3e0",
+    ages:"8–10 años", description:"Reglas de convivencia y respeto en internet",
+    story:[
+      { text:"¡Llegaste al Mundo Netiqueta! 💬 'Neti-qué', ¿no? Las NETIQUETAS son las reglas de buena educación y respeto que debemos seguir en internet.", speaker:"pixel", bg:"#fff3e0" },
+      { text:"En la vida real saludas, escuchas y respetas. ¡En internet también! Detrás de cada pantalla hay una PERSONA REAL con sentimientos reales.", speaker:"pixel", bg:"#fff8e1" },
+      { text:"¡Je, je! Yo escribo comentarios crueles con mayúsculas porque así parezco más amenazante. ¡ERES UN TONTO! ¿Ves? 👤", speaker:"sombra", bg:"#fce4ec" },
+      { text:"Las MAYÚSCULAS en internet equivalen a GRITAR. Y los comentarios hirientes se llaman 'flaming'. No importa si estás enojado: piensa antes de escribir. ¡Las palabras en pantalla también duelen! 💙", speaker:"pixel", bg:"#fff3e0" },
+    ],
+    missions:[
+      { title:"Misión: El Comentario Viral", scene:"Ves un video de un niño cantando con desafinaciones. Muchos le están escribiendo burlas. Un amigo te dice: 'escríbele algo chistoso también, nadie sabe quién eres'. ¿Qué haces?", opts:["Le escribo algo chistoso, total nadie me conoce","No escribo nada hiriente. La regla de oro: trato a otros como quiero que me traten","Le doy 'like' a los comentarios de burla sin escribir nada"], ok:1, tip:"¡Excelente! La regla de oro de la Netiqueta es: trata a los demás como quieres que te traten. El anonimato no justifica ser cruel. ¡Tus palabras siempre tienen impacto real! 💛" },
+      { title:"Misión: El Meme con Foto Ajena", scene:"Quieres hacer un meme muy chistoso pero necesitas usar una foto de un compañero sin pedirle permiso. El meme no es ofensivo, es solo gracioso. ¿Qué haces?", opts:["Lo hago, es solo un meme gracioso","Le pido permiso a mi compañero antes de usar su foto","Uso la foto pero no publico su nombre"], ok:1, tip:"¡Correcto! Usar la imagen de alguien, aunque sea para algo 'gracioso', requiere su permiso. Esto protege su dignidad y privacidad. La Netiqueta y el derecho a la imagen van de la mano. 📸" },
+    ],
+    quiz:[
+      { q:"¿Qué son las Netiquetas?", opts:["Redes sociales para niños","Reglas de buena conducta y respeto para comunicarse en internet","Un tipo de virus informático"], ok:1, tip:"¡Exacto! Las Netiquetas (de 'net' = red e 'étiquette' = etiqueta) son las normas de convivencia respetuosa en el mundo digital. 💬" },
+      { q:"Escribir en MAYÚSCULAS en un chat o comentario equivale a...", opts:["Destacar lo más importante","GRITAR. Se considera agresivo y de mala educación","Que el mensaje es urgente"], ok:1, tip:"¡Correcto! En internet, las mayúsculas se interpretan como gritos. Úsalas con moderación y solo cuando sea necesario. ✍️" },
+      { q:"La regla de oro de la Netiqueta dice:", opts:["Puedes decir lo que quieras si eres anónimo","Trata a los demás en internet como quisieras que te traten a ti","No respondas nunca los mensajes"], ok:1, tip:"¡Así es! Detrás de cada pantalla hay una persona real. El respeto que das en la vida real debe ser el mismo en internet. 💛" },
+      { q:"Encuentras en redes sociales una noticia impactante. ¿Qué debes hacer antes de compartirla?", opts:["Compartirla de inmediato para que todos se enteren","Verificar si es verdadera en una fuente confiable antes de compartir","Compartirla solo con tus amigos cercanos"], ok:1, tip:"¡Muy bien! Compartir noticias falsas (fake news) es uno de los principales problemas digitales. Siempre verifica la fuente antes de compartir. 🔍" },
+      { q:"Usas una foto o texto de otro creador en tu proyecto. ¿Qué debes hacer?", opts:["Nada, en internet todo es de todos","Dar crédito al autor original mencionando su nombre o fuente","Solo si es para la escuela"], ok:1, tip:"¡Excelente! Dar crédito a los autores es una netiqueta fundamental. Se llama 'citar la fuente' y respeta la propiedad intelectual. ✍️" },
+      { q:"¿Qué es el 'flaming'?", opts:["Un tipo de emoji de fuego","Publicar comentarios agresivos o insultos en línea para provocar conflictos","Un juego en línea popular"], ok:1, tip:"¡Correcto! El flaming es publicar mensajes agresivos o provocadores. Nunca respondas con flaming aunque alguien lo haga contigo. ¡Rompe el ciclo! 🛑" },
+      { q:"Estás en un grupo de WhatsApp del salón. Algunos compañeros mandan muchos mensajes seguidos que 'inundan' el chat. Esto se llama:", opts:["Ser muy participativo","Spam o flood, y es una falta de Netiqueta","Tener muchos amigos"], ok:1, tip:"¡Bien! Enviar muchos mensajes innecesarios que saturan un chat se llama spam o flood. La buena Netiqueta incluye no interrumpir espacios compartidos. 📵" },
+    ],
+    badge:{ emoji:"💬", name:"Embajador Netiqueta" }
+  },
+
+  // ─── MUNDO 4 ───────────────────────────────────────────────────────────
+  {
+    id:4, name:"Ciudadanía Digital", emoji:"🚀", color:"#7209b7", bgColor:"#f3e5f5",
+    ages:"10–12 años", description:"Ciberacoso, derechos, reputación y pensamiento crítico",
+    story:[
+      { text:"¡Nivel final: Ciudadanía Digital! 🚀 Un ciudadano digital no solo sabe usar internet, sabe usarlo con responsabilidad, ética y pensamiento crítico.", speaker:"pixel", bg:"#f3e5f5" },
+      { text:"Soy Sombra. Creé un perfil falso de un compañero y publico cosas malas en su nombre. ¡Es solo una broma! Nadie sabe que soy yo. 👤", speaker:"sombra", bg:"#fce4ec" },
+      { text:"Eso se llama SUPLANTACIÓN DE IDENTIDAD y es un delito. Al igual que el ciberacoso: ambos causan daño real aunque sea 'en línea'. Si los ves o los sufres: guarda evidencia, no respondas y avisa a un adulto. 💙", speaker:"pixel", bg:"#f3e5f5" },
+      { text:"Un verdadero ciudadano digital conoce sus derechos, respeta los derechos de otros y contribuye positivamente al espacio en línea. ¡Tú puedes ser ese ciudadano! 🌟", speaker:"pixel", bg:"#e8f5e9" },
+    ],
+    missions:[
+      { title:"Misión: El Testigo Digital", scene:"En un grupo de redes sociales, ves que un compañero está recibiendo mensajes muy crueles de varios chicos. Las personas del grupo están en silencio. ¿Qué haces?", opts:["Me quedo callado para no meterme en problemas","Capturo pantallas como evidencia, apoyo al compañero y aviso a un adulto de confianza","Le mando mensajes privados de apoyo pero no hago nada más"], ok:1, tip:"¡Respuesta valiente! Ser testigo pasivo del ciberacoso también es parte del problema. Los 'upstanders' (personas que actúan) marcan la diferencia. La evidencia es clave para reportar. 💪" },
+      { title:"Misión: La Información Viral", scene:"Un amigo te manda un mensaje que dice: 'COMPARTE URGENTE: mañana habrá apagón eléctrico en toda la ciudad por 48 horas'. El mensaje viene sin fuente oficial. ¿Qué haces?", opts:["Lo comparto de inmediato con todos mis contactos","Busco si hay alguna fuente oficial que lo confirme antes de compartir","No hago nada pero tampoco lo verifico"], ok:1, tip:"¡Excelente pensamiento crítico! La desinformación se vuelve viral por personas que comparten sin verificar. Siempre busca fuentes oficiales (gobierno, medios reconocidos) antes de reenviar. 🔍" },
+    ],
+    quiz:[
+      { q:"¿Qué es la ciudadanía digital?", opts:["Tener un perfil en redes sociales","Usar internet con responsabilidad, ética y conocimiento de derechos y obligaciones","Saber programar computadoras"], ok:1, tip:"¡Exacto! Un ciudadano digital no solo usa internet, lo usa de forma responsable, ética y crítica. Es un derecho y una responsabilidad. 🌐" },
+      { q:"¿Qué es el ciberacoso (cyberbullying)?", opts:["Un videojuego de acción","Usar medios digitales para acosar, insultar, amenazar o humillar a una persona repetidamente","Enviar demasiados mensajes a un grupo"], ok:1, tip:"¡Correcto! El ciberacoso es sistemático y causa daño psicológico real. Puede ocurrir por chat, redes sociales, juegos en línea y más. ¡Siempre hay que reportarlo! 📢" },
+      { q:"Si sufres o ves ciberacoso, el primer paso es:", opts:["Responder con insultos para defenderte","No responder, guardar capturas de pantalla como evidencia y avisar a un adulto","Borrar tu cuenta de redes sociales"], ok:1, tip:"¡Muy bien! Responder al acosador empeora la situación. La evidencia (capturas) es indispensable para reportar. Un adulto de confianza puede ayudarte a actuar. 🛡️" },
+      { q:"¿Qué significa construir una reputación digital positiva?", opts:["Tener muchos seguidores y likes","Publicar contenido que refleje tus valores, sea respetuoso y del que te sientas orgulloso en el futuro","Nunca publicar nada en internet"], ok:1, tip:"¡Excelente! Tu reputación digital es la imagen que proyectas en línea. Constrúyela con valores, autenticidad y respeto. Es parte de quién eres. 🌟" },
+      { q:"¿Qué es la 'desinformación' o 'fake news'?", opts:["Noticias muy aburridas","Información falsa o distorsionada que se presenta como verdadera y se difunde rápidamente","Noticias de otros países"], ok:1, tip:"¡Correcto! Las fake news son uno de los mayores problemas digitales. Aprende a verificar fuentes antes de creer o compartir cualquier información. 🔍" },
+      { q:"¿Cuál es uno de tus derechos como usuario de internet?", opts:["Publicar cualquier contenido sin consecuencias","Derecho a la privacidad, a la protección de datos personales y a ser olvidado en internet","Usar las cuentas de otras personas si las conoces"], ok:1, tip:"¡Exacto! El 'derecho al olvido' te permite pedir que se eliminen datos tuyos de internet. Tus derechos digitales son tan reales como tus derechos en la vida física. ⚖️" },
+      { q:"La huella digital que construyes desde pequeño puede influir en...", opts:["Nada, internet no tiene memoria a largo plazo","Tu acceso a universidades, empleos futuros y cómo te perciben otros a lo largo de tu vida","Solo en tus primeros años de vida"], ok:1, tip:"¡Así es! Reclutadores, universidades y profesores suelen buscar a las personas en línea. Tu identidad digital de hoy es tu carta de presentación del mañana. 🎓" },
+    ],
+    badge:{ emoji:"🚀", name:"Ciudadano Digital Pleno" }
+  },
+];
+
+// ── CSS ────────────────────────────────────────────────────────────────────
+const css = `
+  @keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+  @keyframes pop{0%{transform:scale(0.85);opacity:0}100%{transform:scale(1);opacity:1}}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+  .bounce{animation:bounce 1s ease infinite}
+  .shake{animation:shake 0.45s ease}
+  .pop{animation:pop 0.35s ease}
+  .fade{animation:fadeUp 0.4s ease}
+  button:hover{opacity:0.88;transform:translateY(-1px)}
+  button:active{transform:scale(0.97)}
+`;
+
+const C = {
+  wrap:{ fontFamily:"'Segoe UI',Roboto,sans-serif", minHeight:"100vh", background:"linear-gradient(135deg,#1a1a2e 0%,#16213e 50%,#0f3460 100%)", display:"flex", alignItems:"center", justifyContent:"center", padding:16 },
+  card:{ background:"white", borderRadius:28, padding:"26px 22px", maxWidth:520, width:"100%", boxShadow:"0 24px 80px rgba(0,0,0,0.5)", overflow:"hidden" },
+  title:{ fontSize:"2rem", fontWeight:900, background:"linear-gradient(135deg,#667eea,#764ba2)", WebkitBackgroundClip:"text", WebkitTextFillColor:"transparent", margin:0, textAlign:"center" },
+  btn:(bg)=>({ background:bg||"linear-gradient(135deg,#667eea,#764ba2)", color:"white", border:"none", borderRadius:50, padding:"13px 28px", fontSize:"1rem", fontWeight:700, cursor:"pointer", width:"100%", marginTop:13, transition:"all 0.2s" }),
+  tag:(c)=>({ background:`${c}22`, color:c, border:`1.5px solid ${c}55`, borderRadius:20, padding:"3px 12px", fontSize:"0.76rem", fontWeight:700, display:"inline-block" }),
+  pill:(c,txt)=>(<span style={{ background:`${c}22`,color:c, border:`1.5px solid ${c}44`, borderRadius:20, padding:"3px 12px", fontSize:"0.76rem", fontWeight:700 }}>{txt}</span>),
+};
+
+export default function IDQuest(){
+  const [screen,setScreen]=useState("welcome");
+  const [avatar,setAvatar]=useState(null);
+  const [pName,setPName]=useState("");
+  const [wIdx,setWIdx]=useState(null);
+  const [panel,setPanel]=useState(0);
+  const [phase,setPhase]=useState("story"); // story | mission | quiz
+  const [mIdx,setMIdx]=useState(0);
+  const [qIdx,setQIdx]=useState(0);
+  const [sel,setSel]=useState(null);
+  const [score,setScore]=useState(0);
+  const [badges,setBadges]=useState([]);
+  const [shaking,setShaking]=useState(false);
+
+  const W = wIdx!==null ? WORLDS[wIdx] : null;
+
+  const pick=(i,arr,okKey)=>{
+    if(sel!==null)return;
+    setSel(i);
+    if(i===arr[okKey].ok) setScore(s=>s+10);
+    else{ setShaking(true); setTimeout(()=>setShaking(false),500); }
+  };
+
+  const advanceMission=()=>{
+    if(mIdx<W.missions.length-1){ setMIdx(m=>m+1); setSel(null); }
+    else{ setPhase("quiz"); setSel(null); setQIdx(0); }
+  };
+
+  const advanceQuiz=()=>{
+    if(qIdx<W.quiz.length-1){ setQIdx(q=>q+1); setSel(null); }
+    else{ setBadges(b=>[...b,W.badge]); setScreen("badge"); }
+  };
+
+  const startWorld=(i)=>{
+    setWIdx(i); setPanel(0); setPhase("story");
+    setMIdx(0); setQIdx(0); setSel(null); setScreen("story");
+  };
+
+  const reset=()=>{ setScreen("welcome"); setScore(0); setBadges([]); setAvatar(null); setPName(""); };
+
+  const AnswerList=({items,okIdx,onPick,curSel})=>
+    <div style={{display:"flex",flexDirection:"column",gap:9}}>
+      {items.map((opt,i)=>{
+        let bg="white",border="2px solid #e8e8e8",col="#333";
+        if(curSel!==null){
+          if(i===okIdx){bg="#e8f5e9";border="2px solid #4caf50";col="#1b5e20";}
+          else if(i===curSel&&i!==okIdx){bg="#ffebee";border="2px solid #f44336";col="#b71c1c";}
+        }
+        return(
+          <button key={i} onClick={()=>onPick(i)} style={{background:bg,border,color:col,borderRadius:14,padding:"13px 14px",fontSize:"0.92rem",fontWeight:600,cursor:curSel!==null?"default":"pointer",textAlign:"left",transition:"all 0.3s",display:"flex",alignItems:"center",gap:10,width:"100%"}}>
+            <span style={{width:28,height:28,borderRadius:"50%",background:curSel!==null&&i===okIdx?"#4caf50":curSel===i&&i!==okIdx?"#f44336":"#eee",color:(curSel!==null&&(i===okIdx||i===curSel))?"white":"#777",display:"flex",alignItems:"center",justifyContent:"center",fontWeight:800,fontSize:"0.82rem",flexShrink:0}}>
+              {curSel!==null&&i===okIdx?"✓":curSel===i&&i!==okIdx?"✗":String.fromCharCode(65+i)}
+            </span>
+            {opt}
+          </button>
+        );
+      })}
+    </div>;
+
+  // ── WELCOME ──────────────────────────────────────────────────────────────
+  if(screen==="welcome") return(
+    <div style={C.wrap}><style>{css}</style>
+      <div style={{...C.card,textAlign:"center"}} className="pop">
+        <div style={{fontSize:"4rem"}} className="bounce">🌐</div>
+        <h1 style={C.title}>ID Quest</h1>
+        <p style={{color:"#7209b7",fontWeight:800,margin:"4px 0 0"}}>Tu Identidad Digital</p>
+        <p style={{color:"#555",fontSize:"0.92rem",margin:"12px 0 14px",lineHeight:1.7}}>
+          Aprende sobre identidad digital, privacidad, netiquetas y ciudadanía digital.<br/>Una aventura para niñas y niños de 3 a 12 años. 🎮
+        </p>
+        <div style={{background:"#f8f0ff",borderRadius:16,padding:"12px 16px",fontSize:"0.82rem",color:"#444",textAlign:"left",lineHeight:1.8}}>
+          <b style={{color:"#7209b7"}}>🎓 Basado en el Plan SEP 2022 (Nueva Escuela Mexicana)</b><br/>
+          Campos: Ética, Naturaleza y Sociedad • De lo Humano y lo Comunitario<br/>
+          Ejes: Ciudadanía digital • Pensamiento crítico • Vida saludable
+        </div>
+        <div style={{display:"flex",justifyContent:"center",gap:6,marginTop:14,flexWrap:"wrap"}}>
+          {WORLDS.map(w=><span key={w.id} style={C.tag(w.color)}>{w.emoji} {w.ages}</span>)}
+        </div>
+        <button style={C.btn()} onClick={()=>setScreen("avatar")}>¡Comenzar Aventura! 🚀</button>
+      </div>
+    </div>
+  );
+
+  // ── AVATAR ───────────────────────────────────────────────────────────────
+  if(screen==="avatar") return(
+    <div style={C.wrap}><style>{css}</style>
+      <div style={C.card} className="pop">
+        <h2 style={{...C.title,fontSize:"1.6rem"}}>¡Crea tu Avatar! 🎨</h2>
+        <p style={{textAlign:"center",color:"#777",fontSize:"0.88rem",marginBottom:16}}>Elige tu personaje y escribe tu nombre</p>
+        <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:10,marginBottom:16}}>
+          {AVATARS.map(av=>(
+            <button key={av.id} onClick={()=>setAvatar(av)} style={{background:avatar?.id===av.id?av.color:"#f5f5f5",border:avatar?.id===av.id?`3px solid ${av.color}`:"3px solid transparent",borderRadius:18,padding:"16px 8px",cursor:"pointer",fontSize:"2.4rem",transition:"all 0.2s",transform:avatar?.id===av.id?"scale(1.06)":"scale(1)",width:"100%"}}>
+              {av.emoji}
+              <div style={{fontSize:"0.82rem",fontWeight:800,color:avatar?.id===av.id?"white":"#555",marginTop:6}}>{av.name}</div>
+            </button>
+          ))}
+        </div>
+        <input placeholder="Escribe tu nombre aquí..." value={pName} onChange={e=>setPName(e.target.value)}
+          style={{width:"100%",padding:"12px 18px",borderRadius:50,border:"2px solid #ddd",fontSize:"1rem",outline:"none",boxSizing:"border-box",fontFamily:"inherit"}}
+          onFocus={e=>e.target.style.border="2px solid #764ba2"} onBlur={e=>e.target.style.border="2px solid #ddd"}
+        />
+        <button style={{...C.btn(),opacity:(!avatar||!pName.trim())?0.4:1}} disabled={!avatar||!pName.trim()} onClick={()=>setScreen("map")}>
+          ¡Listo, a jugar! {avatar?.emoji}
+        </button>
+      </div>
+    </div>
+  );
+
+  // ── MAP ───────────────────────────────────────────────────────────────────
+  if(screen==="map") return(
+    <div style={C.wrap}><style>{css}</style>
+      <div style={C.card} className="pop">
+        <div style={{display:"flex",alignItems:"center",gap:12,marginBottom:16,background:"#f8f9ff",borderRadius:16,padding:12}}>
+          <span style={{fontSize:"2.2rem"}}>{avatar?.emoji}</span>
+          <div style={{flex:1}}>
+            <div style={{fontWeight:900,fontSize:"1.05rem",color:"#333"}}>¡Hola, {pName}!</div>
+            <div style={{fontSize:"0.82rem",color:"#888"}}>⭐ {score} puntos</div>
+          </div>
+          <div style={{display:"flex",gap:4}}>
+            {badges.map((b,i)=><span key={i} style={{fontSize:"1.5rem"}}>{b.emoji}</span>)}
+            {Array(4-badges.length).fill(0).map((_,i)=><span key={i} style={{fontSize:"1.4rem",opacity:0.18}}>⬜</span>)}
+          </div>
+        </div>
+        <h2 style={{...C.title,fontSize:"1.4rem",marginBottom:4}}>Mapa del Mundo 🗺️</h2>
+        <p style={{textAlign:"center",color:"#888",fontSize:"0.83rem",marginBottom:14}}>
+          Cada mundo: 📖 Historia → 🎯 Misiones → ❓ Quiz (7 preguntas)
+        </p>
+        {WORLDS.map((w,i)=>{
+          const done=badges.some(b=>b.name===w.badge.name);
+          return(
+            <button key={w.id} onClick={()=>startWorld(i)} style={{background:done?"#f0f0f0":`linear-gradient(135deg,${w.color}ee,${w.color}88)`,border:"none",borderRadius:18,padding:"14px 16px",cursor:"pointer",width:"100%",marginBottom:10,display:"flex",alignItems:"center",gap:12,textAlign:"left",transition:"all 0.2s",color:done?"#888":"white"}}>
+              <span style={{fontSize:"2rem"}}>{w.emoji}</span>
+              <div style={{flex:1}}>
+                <div style={{fontWeight:900,fontSize:"0.98rem"}}>{w.name} {done?"✅":""}</div>
+                <div style={{fontSize:"0.77rem",opacity:0.88,marginTop:2}}>{w.ages} • {w.description}</div>
+              </div>
+              <span style={{fontSize:"1.3rem"}}>{done?w.badge.emoji:"▶"}</span>
+            </button>
+          );
+        })}
+        {badges.length===4&&<button style={C.btn("linear-gradient(135deg,#f7971e,#ffd200)")} onClick={()=>setScreen("victory")}>🏆 ¡Ver mi logro final!</button>}
+      </div>
+    </div>
+  );
+
+  // ── STORY ─────────────────────────────────────────────────────────────────
+  if(screen==="story"&&W&&phase==="story"){
+    const p=W.story[panel]; const isPx=p.speaker==="pixel";
+    return(
+      <div style={C.wrap}><style>{css}</style>
+        <div style={C.card}>
+          <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:14}}>
+            <button onClick={()=>setScreen("map")} style={{background:"none",border:"none",cursor:"pointer",fontSize:"1.1rem",color:"#888",fontWeight:700}}>← Mapa</button>
+            <span style={C.tag(W.color)}>{W.emoji} {W.name}</span>
+            <span style={{color:"#bbb",fontSize:"0.8rem"}}>📖 Historia</span>
+          </div>
+          <div style={{background:p.bg,borderRadius:20,padding:"20px 16px",minHeight:160,border:`2.5px solid ${isPx?W.color:"#e91e63"}`,marginBottom:14}} className="fade">
+            <div style={{fontSize:"2.5rem",textAlign:isPx?"left":"right",marginBottom:10}}>{isPx?"🤖":"👤"}</div>
+            <p style={{fontSize:"1.05rem",fontWeight:600,color:"#222",lineHeight:1.65,margin:0,textAlign:isPx?"left":"right"}}>{p.text}</p>
+            <div style={{fontSize:"0.73rem",fontWeight:800,color:isPx?W.color:"#e91e63",marginTop:10,textAlign:isPx?"left":"right"}}>— {isPx?"Pixel 🤖 (tu guía)":"Sombra 👤 (el villano)"}</div>
+          </div>
+          <div style={{display:"flex",justifyContent:"center",gap:8,marginBottom:14}}>
+            {W.story.map((_,i)=><div key={i} style={{width:10,height:10,borderRadius:"50%",background:i<=panel?W.color:"#ddd",transition:"background 0.3s"}}/>)}
+          </div>
+          <button style={C.btn(`linear-gradient(135deg,${W.color},${W.color}99)`)}
+            onClick={()=>panel<W.story.length-1?setPanel(p=>p+1):(setPhase("mission"),setPanel(0))}>
+            {panel<W.story.length-1?"Siguiente ▶":"¡A las Misiones! 🎯"}
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  // ── MISSIONS ──────────────────────────────────────────────────────────────
+  if(screen==="story"&&W&&phase==="mission"){
+    const m=W.missions[mIdx];
+    return(
+      <div style={C.wrap}><style>{css}</style>
+        <div style={C.card} className={shaking?"shake":""}>
+          <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:12}}>
+            <span style={C.tag(W.color)}>{W.emoji} Misión</span>
+            <span style={{fontWeight:800,color:W.color,fontSize:"0.88rem"}}>{mIdx+1}/{W.missions.length}</span>
+          </div>
+          <div style={{background:W.bgColor,borderRadius:18,padding:"16px 14px",marginBottom:14,border:`2px solid ${W.color}44`}} className="fade">
+            <div style={{fontWeight:900,fontSize:"0.95rem",color:W.color,marginBottom:8}}>🎯 {m.title}</div>
+            <p style={{fontSize:"0.95rem",fontWeight:600,color:"#333",lineHeight:1.65,margin:0}}>{m.scene}</p>
+          </div>
+          <p style={{fontSize:"0.85rem",fontWeight:700,color:"#666",margin:"0 0 10px",textAlign:"center"}}>¿Qué harías tú?</p>
+          <AnswerList items={m.opts} okIdx={m.ok} curSel={sel} onPick={i=>{
+            if(sel!==null)return;
+            setSel(i);
+            if(i===m.ok) setScore(s=>s+10);
+            else{ setShaking(true); setTimeout(()=>setShaking(false),500); }
+          }}/>
+          <_MissionFeedback sel={sel} m={m} onNext={advanceMission} W={W} isLast={mIdx===W.missions.length-1}/>
+        </div>
+      </div>
+    );
+  }
+
+  // ── QUIZ ──────────────────────────────────────────────────────────────────
+  if(screen==="story"&&W&&phase==="quiz"){
+    const q=W.quiz[qIdx];
+    return(
+      <div style={C.wrap}><style>{css}</style>
+        <div style={C.card} className={shaking?"shake":""}>
+          <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:10}}>
+            <span style={C.tag(W.color)}>{W.emoji} Quiz</span>
+            <span style={{fontWeight:800,color:W.color}}>{qIdx+1}/{W.quiz.length}</span>
+          </div>
+          <div style={{background:"#f0f0f0",borderRadius:50,height:8,marginBottom:16}}>
+            <div style={{background:W.color,borderRadius:50,height:8,width:`${(qIdx/W.quiz.length)*100}%`,transition:"width 0.4s"}}/>
+          </div>
+          <div style={{background:W.bgColor,borderRadius:18,padding:"16px 14px",marginBottom:12,border:`2px solid ${W.color}33`}}>
+            <div style={{fontSize:"1.5rem",marginBottom:8}}>🤖</div>
+            <p style={{fontSize:"1.02rem",fontWeight:700,color:"#222",margin:0,lineHeight:1.6}}>{q.q}</p>
+          </div>
+          <AnswerList items={q.opts} okIdx={q.ok} curSel={sel} onPick={i=>{ if(sel!==null)return; setSel(i); if(i===q.ok)setScore(s=>s+10); else{setShaking(true);setTimeout(()=>setShaking(false),500);} }}/>
+          {sel!==null&&(
+            <div style={{background:sel===q.ok?"#e8f5e9":"#fff8e1",borderRadius:14,padding:"14px 16px",marginTop:14,border:`2px solid ${sel===q.ok?"#4caf50":"#ffc107"}`}} className="pop">
+              <p style={{margin:0,fontSize:"0.88rem",color:"#333",fontWeight:600,lineHeight:1.6}}>{sel===q.ok?"🎉 ":"💡 "}{q.tip}</p>
+              <button style={C.btn(`linear-gradient(135deg,${W.color},${W.color}99)`)} onClick={advanceQuiz}>
+                {qIdx<W.quiz.length-1?"Siguiente pregunta ▶":"¡Ver mi insignia! 🏅"}
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  // ── BADGE ─────────────────────────────────────────────────────────────────
+  if(screen==="badge"&&W) return(
+    <div style={C.wrap}><style>{css}</style>
+      <div style={{...C.card,textAlign:"center"}} className="pop">
+        <div style={{fontSize:"5rem",marginTop:8}} className="bounce">{W.badge.emoji}</div>
+        <h2 style={C.title}>¡Insignia Ganada!</h2>
+        <div style={{background:`${W.color}18`,borderRadius:18,padding:18,margin:"14px 0",border:`2px solid ${W.color}55`}}>
+          <div style={{fontSize:"1.2rem",fontWeight:900,color:W.color}}>{W.badge.name}</div>
+          <div style={{color:"#555",fontSize:"0.87rem",marginTop:8,lineHeight:1.7}}>
+            ¡Completaste <b>{W.name}</b>!<br/>Historia ✅ · Misiones ✅ · Quiz ✅<br/>
+            <span style={{color:"#999",fontSize:"0.78rem"}}>Contenido alineado al Plan SEP 2022 🎓</span>
+          </div>
+        </div>
+        <div style={{fontSize:"1.1rem",fontWeight:800,color:"#444"}}>⭐ {score} puntos acumulados</div>
+        <button style={C.btn()} onClick={()=>setScreen("map")}>Volver al Mapa 🗺️</button>
+      </div>
+    </div>
+  );
+
+  // ── VICTORY ───────────────────────────────────────────────────────────────
+  if(screen==="victory") return(
+    <div style={C.wrap}><style>{css}</style>
+      <div style={{...C.card,textAlign:"center"}} className="pop">
+        <div style={{fontSize:"4rem"}} className="bounce">🏆</div>
+        <h1 style={C.title}>¡Campeón Digital!</h1>
+        <p style={{color:"#555",fontSize:"0.93rem",lineHeight:1.7,margin:"10px 0 14px"}}>
+          <b>{pName}</b>, ¡completaste los 4 mundos!<br/>Eres un verdadero Ciudadano Digital.
+        </p>
+        <div style={{display:"flex",justifyContent:"center",gap:16,marginBottom:14,fontSize:"2.6rem"}}>
+          {badges.map((b,i)=><span key={i} className="bounce" style={{animationDelay:`${i*0.18}s`}}>{b.emoji}</span>)}
+        </div>
+        <div style={{fontSize:"1.15rem",fontWeight:900,color:"#444",marginBottom:14}}>⭐ {score} / 280 puntos</div>
+        <div style={{background:"#f8f0ff",borderRadius:18,padding:"16px 18px",fontSize:"0.87rem",color:"#333",textAlign:"left",lineHeight:2.1,marginBottom:12}}>
+          <b style={{color:"#7209b7"}}>🎓 Lo que aprendiste hoy:</b><br/>
+          🪪 Tu identidad digital refleja quién eres en internet<br/>
+          🔐 Contraseñas fuertes y privacidad te protegen<br/>
+          💬 Las Netiquetas son el respeto digital<br/>
+          👣 Tu huella digital es permanente<br/>
+          🚀 Ser ciudadano digital es un derecho y una responsabilidad
+        </div>
+        <div style={{color:"#bbb",fontSize:"0.77rem",marginBottom:12}}>Basado en el Plan SEP 2022 · Nueva Escuela Mexicana<br/>Ciudadanía Digital · Ética, Naturaleza y Sociedad</div>
+        <button style={C.btn()} onClick={reset}>Jugar de nuevo 🔄</button>
+      </div>
+    </div>
+  );
+
+  return null;
+}
+
+// ── Helper: Mission Feedback (needs sel from closure, so inline)
+function _MissionFeedback({sel,m,onNext,W,isLast}){
+  if(sel===null)return null;
+  return(
+    <div style={{background:sel===m.ok?"#e8f5e9":"#fff8e1",borderRadius:14,padding:"14px 16px",marginTop:14,border:`2px solid ${sel===m.ok?"#4caf50":"#ffc107"}`}} className="pop">
+      <p style={{margin:0,fontSize:"0.88rem",color:"#333",fontWeight:600,lineHeight:1.65}}>{sel===m.ok?"🎉 ":"💡 "}{m.tip}</p>
+      <button style={{background:`linear-gradient(135deg,${W.color},${W.color}99)`,color:"white",border:"none",borderRadius:50,padding:"13px 28px",fontSize:"1rem",fontWeight:700,cursor:"pointer",width:"100%",marginTop:13}} onClick={onNext}>
+        {isLast?"¡Al Quiz! ❓":"Siguiente Misión ▶"}
+      </button>
+    </div>
+  );
+}
